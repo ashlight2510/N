@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>N빵 계산기</title>
+    <meta
+      name="description"
+      content="음식점 이름, 인원, 총금액 입력하면 바로 1인당 금액을 계산하고 복사할 수 있어요."
+    />
+    <link rel="icon" href="https://n.funnyfunny.cloud/favicon.ico" />
+    <link rel="canonical" href="https://n.funnyfunny.cloud" />
+    <meta property="og:title" content="N빵 계산기 | n.funnyfunny.cloud" />
+    <meta
+      property="og:description"
+      content="음식점 이름과 인원, 총금액 입력만으로 1인당 요금을 정리해 복사까지 쏙."
+    />
+    <meta property="og:url" content="https://n.funnyfunny.cloud" />
+    <meta property="og:site_name" content="n.funnyfunny.cloud" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="N빵 계산기 | n.funnyfunny.cloud" />
+    <meta
+      name="twitter:description"
+      content="음식점 이름과 인원, 총금액 입력만으로 1인당 요금을 정리해 복사까지 쏙."
+    />
+    <meta name="twitter:domain" content="n.funnyfunny.cloud" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#111827" />
+    <style>
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        margin: 0;
+        background: #f6f7fb;
+      }
+      .wrap {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+      p.desc {
+        margin: 0 0 18px;
+        color: #555;
+        line-height: 1.4;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: #333;
+        margin: 14px 0 6px;
+      }
+      input,
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 12px;
+        border: 1px solid #d9dbe3;
+        border-radius: 12px;
+        font-size: 16px;
+        outline: none;
+        background: #fff;
+      }
+      input:focus,
+      select:focus {
+        border-color: #7b8cff;
+        box-shadow: 0 0 0 3px rgba(123, 140, 255, 0.18);
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+      }
+      .row > div {
+        flex: 1;
+      }
+      .result {
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 12px;
+        background: #f2f4ff;
+        border: 1px solid #e0e5ff;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .money {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .meta {
+        color: #444;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .btns {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 15px;
+        cursor: pointer;
+        background: #111827;
+        color: #fff;
+      }
+      button.secondary {
+        background: #e5e7eb;
+        color: #111827;
+      }
+      .toast {
+        margin-top: 10px;
+        font-size: 13px;
+        color: #0f766e;
+        display: none;
+      }
+      .error {
+        margin-top: 10px;
+        font-size: 13px;
+        color: #b91c1c;
+        display: none;
+      }
+      .domain-note {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #6b7280;
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .domain-note a {
+        color: inherit;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      footer {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #666;
+        text-align: center;
+      }
+      .extra-actions {
+        margin-top: 18px;
+        text-align: center;
+      }
+      .button-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 210px;
+        padding: 12px 18px;
+        border-radius: 12px;
+        border: 0;
+        background: #e5e7eb;
+        color: #111827;
+        font-size: 15px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .button-link:hover {
+        background: #d1d5db;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>N빵 계산기</h1>
+        <p class="desc">
+          음식점 이름 / 인원 / 총금액 입력 → 1인당 금액을 계산하고 바로
+          복사하세요.
+        </p>
+
+        <label for="store">음식점 이름</label>
+        <input id="store" placeholder="예: 홍콩반점" autocomplete="off" />
+
+        <div class="row">
+          <div>
+            <label for="people">몇 명</label>
+            <input id="people" inputmode="numeric" placeholder="예: 3" />
+          </div>
+          <div>
+            <label for="price">총 가격(원)</label>
+            <input id="price" inputmode="numeric" placeholder="예: 45,800" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="roundUnit">반올림 단위</label>
+            <select id="roundUnit">
+              <option value="1">1원</option>
+              <option value="10">10원</option>
+              <option value="100">100원</option>
+            </select>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button id="resetBtn" class="secondary" style="width: 100%">
+              초기화
+            </button>
+          </div>
+        </div>
+
+        <div class="result" id="resultBox" aria-live="polite">
+          <div class="money" id="perPerson">—</div>
+          <div class="meta" id="detail">입력하면 자동으로 계산돼요.</div>
+
+          <div class="btns">
+            <button id="copyTextBtn">문장 복사</button>
+            <button id="copyNumBtn" class="secondary">숫자만 복사</button>
+          </div>
+
+          <div class="toast" id="toast">복사 완료!</div>
+          <div class="error" id="error">값을 다시 확인해 주세요.</div>
+          <div class="domain-note">
+            <span>서비스 도메인</span>
+            <a
+              href="https://n.funnyfunny.cloud"
+              target="_blank"
+              rel="noopener noreferrer"
+              >n.funnyfunny.cloud</a
+            >
+          </div>
+        </div>
+      <div class="extra-actions">
+        <a
+          class="button-link"
+          href="https://n.funnyfunny.cloud"
+          target="_blank"
+          rel="noopener noreferrer"
+          >다른 서비스 보기</a
+        >
+      </div>
+
+      <footer>팁: 가격에 쉼표(,)가 있어도 자동으로 처리돼요.</footer>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const SERVICE_DOMAIN = "n.funnyfunny.cloud";
+      const storeEl = $("store");
+      const peopleEl = $("people");
+      const priceEl = $("price");
+      const roundUnitEl = $("roundUnit");
+
+      const perPersonEl = $("perPerson");
+      const detailEl = $("detail");
+      const toastEl = $("toast");
+      const errorEl = $("error");
+
+      const copyTextBtn = $("copyTextBtn");
+      const copyNumBtn = $("copyNumBtn");
+      const resetBtn = $("resetBtn");
+
+      function parseNumber(str) {
+        if (!str) return NaN;
+        // 숫자/쉼표/공백 외 제거
+        const cleaned = String(str).replace(/[^\d]/g, "");
+        return cleaned ? Number(cleaned) : NaN;
+      }
+
+      function formatWon(n) {
+        return n.toLocaleString("ko-KR") + "원";
+      }
+
+      function roundToUnit(value, unit) {
+        // unit: 1, 10, 100
+        return Math.round(value / unit) * unit;
+      }
+
+      function buildText(store, people, total, per, remainder) {
+        const namePart = store ? `${store} ` : "";
+        const remPart =
+          remainder === 0 ? "" : ` (잔액 ${formatWon(remainder)})`;
+        return `${namePart}N빵: ${formatWon(per)} (${people}명, 총 ${formatWon(
+          total
+        )})${remPart}`;
+      }
+
+      function showToast() {
+        toastEl.style.display = "block";
+        setTimeout(() => (toastEl.style.display = "none"), 1200);
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg || "값을 다시 확인해 주세요.";
+        errorEl.style.display = "block";
+      }
+
+      function hideError() {
+        errorEl.style.display = "none";
+      }
+
+      function calcAndRender() {
+        hideError();
+
+        const store = storeEl.value.trim();
+        const people = parseNumber(peopleEl.value);
+        const total = parseNumber(priceEl.value);
+        const unit = Number(roundUnitEl.value);
+
+        if (!Number.isFinite(people) || people <= 0) {
+          perPersonEl.textContent = "—";
+          detailEl.textContent = "인원은 1 이상이어야 해요.";
+          return;
+        }
+        if (!Number.isFinite(total) || total < 0) {
+          perPersonEl.textContent = "—";
+          detailEl.textContent = "총 금액을 숫자로 입력해 주세요.";
+          return;
+        }
+
+        const raw = total / people;
+        const per = roundToUnit(raw, unit);
+        const remainder = total - per * people;
+
+        perPersonEl.textContent = formatWon(per);
+        detailEl.textContent = buildText(store, people, total, per, remainder);
+      }
+
+      async function copyToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast();
+        } catch (e) {
+          // fallback
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast();
+        }
+      }
+
+      copyTextBtn.addEventListener("click", () => {
+        const text = detailEl.textContent.trim();
+        if (!text || text.includes("입력하면"))
+          return showError("복사할 내용이 없어요. 값을 입력해 주세요.");
+        copyToClipboard(`${text} • 서비스 도메인 ${SERVICE_DOMAIN}`);
+      });
+
+      copyNumBtn.addEventListener("click", () => {
+        const money = perPersonEl.textContent.trim();
+        if (!money || money === "—")
+          return showError("복사할 숫자가 없어요. 값을 입력해 주세요.");
+        const numOnly = money.replace(/[^\d]/g, "");
+        copyToClipboard(numOnly);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        storeEl.value = "";
+        peopleEl.value = "";
+        priceEl.value = "";
+        roundUnitEl.value = "1";
+        hideError();
+        perPersonEl.textContent = "—";
+        detailEl.textContent = "입력하면 자동으로 계산돼요.";
+      });
+
+      ["input", "change"].forEach((evt) => {
+        storeEl.addEventListener(evt, calcAndRender);
+        peopleEl.addEventListener(evt, calcAndRender);
+        priceEl.addEventListener(evt, calcAndRender);
+        roundUnitEl.addEventListener(evt, calcAndRender);
+      });
+
+      // URL 쿼리로 미리 채우기 (선택 기능)
+      const params = new URLSearchParams(location.search);
+      if (params.get("name")) storeEl.value = params.get("name");
+      if (params.get("people")) peopleEl.value = params.get("people");
+      if (params.get("price")) priceEl.value = params.get("price");
+      if (params.get("unit")) roundUnitEl.value = params.get("unit");
+      calcAndRender();
+    </script>
+  </body>
+</html>
