@@ -707,6 +707,29 @@
       if (params.get("people")) peopleEl.value = params.get("people");
       if (params.get("price")) priceEl.value = params.get("price");
       if (params.get("unit")) roundUnitEl.value = params.get("unit");
+      if (params.get("lang") && supportedLangs.includes(params.get("lang"))) {
+        currentLang = params.get("lang");
+      } else {
+        const stored = localStorage.getItem("preferredLang");
+        if (stored && supportedLangs.includes(stored)) {
+          currentLang = stored;
+        } else {
+          const intlLocale =
+            typeof Intl === "object" && typeof Intl.DateTimeFormat === "function"
+              ? Intl.DateTimeFormat().resolvedOptions().locale
+              : "";
+          const sources = [
+            ...(navigator.languages || []),
+            navigator.language,
+            navigator.userLanguage,
+            intlLocale,
+          ]
+            .filter(Boolean)
+            .map((locale) => locale.toLowerCase());
+          const hasKorean = sources.some((locale) => locale.startsWith("ko"));
+          currentLang = hasKorean ? "ko" : "en";
+        }
+      }
 
       applyLanguage(currentLang);
       calcAndRender();
